@@ -46,23 +46,48 @@ done
 radio_count=0
 iface_count=0
 base_mac=$(uci -q get network.lan.macaddr)
+wifi_fallback_mac=0
+for mac_file in /sys/class/ieee80211/phy*/macaddress; do
+    [ -r "$mac_file" ] || continue
+    phy_mac=""
+    read -r phy_mac < "$mac_file" || true
+    case "$phy_mac" in
+        00:0[cC]:43:26:60:00|82:0[cC]:43:26:60:00)
+            wifi_fallback_mac=1
+            ;;
+    esac
+done
 setup_radio() {
     local section="$1"
+    local band
     radio_count=$((radio_count + 1))
+    config_get band "$section" band
     uci set "wireless.$section.disabled=0"
     uci set "wireless.$section.country=CN"
+    if [ "$band" = "5g" ]; then
+        uci set "wireless.$section.channel=149"
+        uci set "wireless.$section.htmode=HE80"
+    fi
 }
 setup_iface() {
     local section="$1"
+    local device band ssid
     iface_count=$((iface_count + 1))
+    config_get device "$section" device
+    band=""
+    [ -z "$device" ] || config_get band "$device" band
+    ssid="SL3000-Setup"
+    [ "$band" = "5g" ] && ssid="SL3000-Setup-5G"
     uci set "wireless.$section.mode=ap"
     uci set "wireless.$section.network=lan"
-    uci set "wireless.$section.ssid=SL3000-Setup"
+    uci set "wireless.$section.ssid=$ssid"
     uci set "wireless.$section.encryption=sae-mixed"
     uci set "wireless.$section.key=$wifi_password"
     uci set "wireless.$section.disabled=0"
-    # Default EEPROM MACs are not unique. Derive per-device AP addresses.
-    [ -z "$base_mac" ] || uci set "wireless.$section.macaddr=$(macaddr_add "$base_mac" "$((iface_count + 1))")"
+    # Only derive per-device AP MACs when mt76 fell back to the shared generic EEPROM.
+    if [ "$wifi_fallback_mac" -eq 1 ] && [ -n "$base_mac" ]; then
+        uci set "wireless.$section.macaddr=$(macaddr_add "$base_mac" "$((iface_count + 1))")"
+    fi
 }
 config_load wireless
 config_foreach setup_radio wifi-device

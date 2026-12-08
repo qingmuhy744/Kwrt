@@ -18,7 +18,7 @@
 
 - **本机原厂校准直读（`factory-nvmem`）**：设备树（`mt7981b-sl-3000-emmc-factory.dtsi`）通过 `spi2`（10 MHz 单线模式）只暴露 `0x180000` 处长度 `0x200000` 的单个只读 `factory` MTD 分区，并通过标准 `nvmem-layout` 将其前 4096 字节（`eeprom@0`）绑定到 `mt7981-wmac`。内核固定启用 `CONFIG_NVMEM=y`、`CONFIG_NVMEM_LAYOUTS=y` 与 `CONFIG_MTD_SPI_NOR_SWP_KEEP=y`，禁用分区主设备暴露，不暴露引导分区或可写 U-Boot 环境。
 - **零私有校准入库与通用兜底**：仓库代码与公开固件镜像中不包含任何单机的 NOR 转储、运行时 EEPROM 或硬件 MAC；公共构建预检显式拒绝注入私人校准或加密 Secret。镜像内同时保留与锁定 `mt76` 源码配套的公开通用 EEPROM（`sl3000-default-eeprom`）作为异常回退保底；若硬件读取异常触发回退，内核日志会打印 `eeprom load fail, use default bin`。
-- **MAC 地址策略**：无线 `phy0` / `phy1` 硬件直接读取本机 `Factory` EEPROM 内的出厂无线 MAC；有线 `lan`、`wan` 由 `03_sl3000-network` 根据每台设备唯一的 eMMC CID 哈希派生，全新首启生成的默认 AP 接口亦基于该派生地址偏移，避免万一触发通用 EEPROM 回退时出现多机 MAC 冲突。保留配置升级不会覆盖用户已有的无线配置。
+- **MAC 地址策略**：无线 `phy0` / `phy1` 硬件直接读取本机 `Factory` EEPROM 内的出厂无线 MAC（`mt7915e` 原生对副射频做防冲突派生，正常启动时首启脚本不再强行改写 AP MAC）；有线 `lan`、`wan` 由 `03_sl3000-network` 根据每台设备唯一的 eMMC CID 哈希派生，仅当检测到无线回退到公开通用 EEPROM 的默认 MAC（`00:0c:43:26:60:00` / `82:0c:43:26:60:00`）时，全新首启才用该派生地址为 AP 兜底，避免多机 MAC 冲突。保留配置升级不会覆盖用户已有的无线配置。
 - **转发路径**：保持主线 `mt7915e` 默认关闭无线 WED 硬件卸载（`wed_enable=N`），不默认开启与同射频 WISP 中继或透明代理冲突的硬件卸载路径。
 
 ### 同射频无线中继（AP+STA）断线后的客户端自愈
@@ -45,8 +45,8 @@ PassWall、OpenClash、Tailscale、UPnP 默认关闭。镜像内不包含任何�
 ## 初始网络（仅全新安装生效）
 
 - LAN：`192.168.21.1/24`，DHCP 开启，后台 `http://192.168.21.1`。
-- 实体网口：`lan1`、`lan2`、`lan3` 和 `wan`（在 `02_network` 中一次性登记，`03_sl3000-network` 仅设置逐机派生 MAC）。
-- 默认 Wi-Fi：开启，SSID `SL3000-Setup`，`sae-mixed`，国家码 `CN`。
+- 实体网口：`lan1`、`lan2`、`lan3` 和 `wan`（在 `02_network` 中一次性登记，`03_sl3000-network` 设置逐机派生 MAC 并在 `board.json` 中固化无线国家码 `CN`）。
+- 默认 Wi-Fi：开启，2.4 GHz SSID `SL3000-Setup`、5 GHz SSID `SL3000-Setup-5G`（5 GHz 默认信道 `149`、`HE80`，合规 `CN` 满功率且无 DFS），加密 `sae-mixed`，国家码 `CN`。
 - 初始 Wi-Fi 密码来自 GitHub Secret `DEFAULT_WIFI_PASSWORD`，要求 8 至 63 个可打印 ASCII 字符；为空或非法则拒绝构建。
 - `root` 未设置初始密码，首次登录后请立即设置管理密码并修改默认 Wi-Fi 密码。**默认 Wi-Fi 密码会写入只读 ROM**，请仅配置专用的临时初始口令，切勿复用家庭日常 Wi-Fi 或管理密码。
 

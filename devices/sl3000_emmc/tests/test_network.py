@@ -55,6 +55,29 @@ class NetworkRecipeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Source context changed'):
                 prepare_network(base)
 
+    def test_board_network_script_sets_derived_macs_and_cn_country(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cid = Path(directory) / 'cid'
+            cid.write_text('synthetic-emmc-cid-for-test\n')
+            script = (ROOT / 'files/03_sl3000-network').read_text()
+            body = '\n'.join(line for line in script.splitlines() if not line.startswith('. /'))
+            body = body.replace('/sys/block/mmcblk0/device/cid', str(cid))
+            harness = '''
+board_name() { echo sl,3000-emmc; }
+board_config_update() { printf "update\\n"; }
+board_config_flush() { printf "flush\\n"; }
+macaddr_add() { printf "%s+%s\\n" "$1" "$2"; }
+ucidef_set_interface_macaddr() { printf "mac:%s:%s\\n" "$1" "$2"; }
+ucidef_set_country() { printf "country:%s\\n" "$1"; }
+'''
+            result = subprocess.run(['sh', '-c', harness + body], text=True, capture_output=True, check=True)
+            lines = result.stdout.splitlines()
+            self.assertEqual(lines[0], 'update')
+            self.assertRegex(lines[1], r'^mac:lan:02(:[0-9a-f]{2}){5}$')
+            self.assertEqual(lines[2], f'mac:wan:{lines[1].split(":", 2)[2]}+1')
+            self.assertEqual(lines[3], 'country:CN')
+            self.assertEqual(lines[4], 'flush')
+
     def test_missing_or_changed_fix_is_rejected_in_image(self):
         files = network_files()
         validate_network_files(files.__getitem__)
@@ -105,6 +128,7 @@ json_init
                 self.assertEqual(board['network']['wan']['device'], 'wan')
                 if expected == PORTS:
                     self.assertRegex(board['network']['lan']['macaddr'], r'^02(:[0-9a-f]{2}){5}$')
+                    self.assertEqual(board['wlan']['defaults']['country'], 'CN')
 
 
 @unittest.skipUnless(UCODE, 'native ucode with fs/uci modules required; CI runs these after download')

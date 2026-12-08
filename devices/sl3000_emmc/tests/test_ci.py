@@ -216,6 +216,72 @@ class DefaultsTests(unittest.TestCase):
                 [f"service:{service}:disable"],
             )
 
+    def test_firstboot_wifi_defaults_and_fallback_mac_guard(self):
+        script = (ROOT / "firstboot.sh").read_text()
+        wifi_stanza = script[script.index("# Mainline mt76"):]
+        harness = '''
+wifi_password="temporary-test-password"
+uci() {
+    if [ "$1" = "-q" ] && [ "$2" = "get" ] && [ "$3" = "network.lan.macaddr" ]; then
+        printf "02:11:22:33:44:55\\n"
+        return 0
+    fi
+    printf "uci:%s\\n" "$*"
+}
+macaddr_add() { printf "%s+%s\\n" "$1" "$2"; }
+logger() { :; }
+config_load() { :; }
+config_get() {
+    case "$2.$3" in
+        radio0.band) eval "$1=2g" ;;
+        radio1.band) eval "$1=5g" ;;
+        default_radio0.device) eval "$1=radio0" ;;
+        default_radio1.device) eval "$1=radio1" ;;
+        *) eval "$1=" ;;
+    esac
+}
+config_foreach() {
+    case "$2" in
+        wifi-device) "$1" radio0; "$1" radio1 ;;
+        wifi-iface) "$1" default_radio0; "$1" default_radio1 ;;
+    esac
+}
+'''
+        for label, phy_macs, expect_override in (
+            ("factory-mac", ("78:01:00:c3:85:8e\n", "fa:01:00:c3:85:8e\n"), False),
+            ("fallback-lower", ("00:0c:43:26:60:00\n", "82:0c:43:26:60:00\n"), True),
+            ("fallback-upper-no-nl", ("00:0C:43:26:60:00", "82:0C:43:26:60:00"), True),
+        ):
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                for index, mac in enumerate(phy_macs):
+                    phy = root / f"phy{index}"
+                    phy.mkdir()
+                    (phy / "macaddress").write_text(mac)
+                snippet = wifi_stanza.replace("/sbin/wifi config", ":")
+                snippet = snippet.replace("/sys/class/ieee80211/phy*/macaddress", f"{root}/phy*/macaddress")
+                result = subprocess.run(
+                    ["sh", "-c", harness + snippet], capture_output=True, text=True, check=True,
+                )
+                actions = result.stdout.splitlines()
+                self.assertIn("uci:set wireless.radio0.disabled=0", actions)
+                self.assertIn("uci:set wireless.radio0.country=CN", actions)
+                self.assertNotIn("uci:set wireless.radio0.channel=149", actions)
+                self.assertIn("uci:set wireless.radio1.disabled=0", actions)
+                self.assertIn("uci:set wireless.radio1.country=CN", actions)
+                self.assertIn("uci:set wireless.radio1.channel=149", actions)
+                self.assertIn("uci:set wireless.radio1.htmode=HE80", actions)
+                self.assertIn("uci:set wireless.default_radio0.ssid=SL3000-Setup", actions)
+                self.assertIn("uci:set wireless.default_radio1.ssid=SL3000-Setup-5G", actions)
+                mac_actions = [a for a in actions if ".macaddr=" in a]
+                if expect_override:
+                    self.assertEqual(mac_actions, [
+                        "uci:set wireless.default_radio0.macaddr=02:11:22:33:44:55+2",
+                        "uci:set wireless.default_radio1.macaddr=02:11:22:33:44:55+3",
+                    ])
+                else:
+                    self.assertEqual(mac_actions, [])
+
     def test_injects_only_the_rootfs_script(self):
         from inject_defaults import inject
         password = "temporary-test-password"
