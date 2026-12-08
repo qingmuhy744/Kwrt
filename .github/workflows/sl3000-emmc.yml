@@ -8,11 +8,7 @@ on:
         type: boolean
         default: false
       publish_release:
-        description: Publish validated formal firmware as a GitHub Release
-        type: boolean
-        default: false
-      telegram_artifacts:
-        description: Send verified outputs to Telegram, split into files of at most 45 MiB
+        description: Publish validated formal firmware as a GitHub Release (set false for private rf_test/nor_probe runs)
         type: boolean
         default: true
       rf_test:
@@ -60,15 +56,9 @@ jobs:
         env:
           DEFAULT_WIFI_PASSWORD: ${{ secrets.DEFAULT_WIFI_PASSWORD }}
           PUBLISH_RELEASE: ${{ inputs.publish_release }}
-          SEND_TELEGRAM: ${{ inputs.telegram_artifacts }}
-          TELEGRAM_CONFIGURED: ${{ secrets.TELEGRAM_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
           SL3000_RF_TEST_CALIBRATION: ${{ inputs.rf_test && secrets.SL3000_RF_TEST_CALIBRATION || '' }}
           SL3000_RF_TEST_PASSPHRASE: ${{ inputs.rf_test && secrets.SL3000_RF_TEST_PASSPHRASE || '' }}
         run: |
-          if [[ "$SEND_TELEGRAM" == true && "$TELEGRAM_CONFIGURED" != true ]]; then
-            echo 'Telegram delivery requires TELEGRAM_TOKEN and TELEGRAM_CHAT_ID secrets.'
-            exit 1
-          fi
           python3 "$RECIPE/rf_test.py" preflight --publish-release "$PUBLISH_RELEASE"
           PYTHONPATH="$RECIPE" python3 -c 'import os; from inject_defaults import validate_password; validate_password(os.environ.get("DEFAULT_WIFI_PASSWORD", ""))'
 
@@ -279,38 +269,16 @@ jobs:
           path: ${{ runner.temp }}/security-inventory.json
           retention-days: 90
 
-      - name: Send verified artifacts to Telegram
-        id: telegram_delivery
-        if: ${{ !cancelled() && inputs.telegram_artifacts && steps.verify_artifacts.outcome == 'success' && (!inputs.rf_test || steps.encrypt_artifacts.outcome == 'success') }}
-        continue-on-error: true
-        timeout-minutes: 45
-        env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          BUILD_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          FIRMWARE_UPLOAD_STATUS: ${{ steps.firmware_upload.outcome }}
-          FIRMWARE_ARTIFACT_URL: ${{ steps.firmware_upload.outputs.artifact-url }}
-          ARTIFACT_NAME: sl3000-emmc-${{ inputs.nor_probe && 'nor-probe-' || inputs.rf_test && 'rf-test-' || '' }}${{ github.run_id }}-attempt-${{ github.run_attempt }}
-        run: |
-          source="$RUNNER_TEMP/sl3000-release"
-          args=()
-          if [[ "$SL3000_RF_TEST" == true ]]; then
-            source="$RUNNER_TEMP/sl3000-encrypted"
-            args+=(--encrypted)
-          fi
-          python3 "$RECIPE/ci_telegram.py" "$source" \
-            --output "$RUNNER_TEMP/sl3000-telegram" --name "$ARTIFACT_NAME" "${args[@]}"
-
       - name: Build summary
         if: ${{ !cancelled() && steps.verify_artifacts.outcome == 'success' }}
         env:
           FIRMWARE_UPLOAD_STATUS: ${{ steps.firmware_upload.outcome }}
-          TELEGRAM_DELIVERY_STATUS: ${{ steps.telegram_delivery.outcome }}
+          PUBLISH_RELEASE: ${{ inputs.publish_release }}
         run: |
           {
             echo '### SL-3000 eMMC'
             echo "GitHub firmware upload: $FIRMWARE_UPLOAD_STATUS"
-            echo "Telegram artifact delivery: $TELEGRAM_DELIVERY_STATUS"
+            echo "GitHub Release publish: $PUBLISH_RELEASE"
             echo 'OpenWrt 25.12.6 / Linux 6.12.121, pinned feeds and proxy components.'
             echo 'Ruby/YAML retained; optional Ruby YJIT disabled; no Rust host toolchain built.'
             echo 'Only sysupgrade/initramfs and verification records are exported. No BL2/FIP/GPT.'
@@ -331,23 +299,48 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    env:
+      TZ: Asia/Shanghai
     steps:
+      - name: Checkout release helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: devices/sl3000_emmc
+
       - name: Download verified output
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: sl3000-emmc-${{ github.run_id }}
           path: release
 
+      - name: Prepare release metadata
+        id: release_meta
+        env:
+          GH_REPO: ${{ github.repository }}
+          RECIPE_COMMIT: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 devices/sl3000_emmc/ci_release.py release \
+            --repo "$GH_REPO" \
+            --commit "$RECIPE_COMMIT" \
+            --run-id "$RUN_ID" \
+            --run-number "$RUN_NUMBER" \
+            --notes-out "$RUNNER_TEMP/release-notes.md" \
+            --github-output "$GITHUB_OUTPUT"
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RECIPE_COMMIT: ${{ github.sha }}
-          RUN_NUMBER: ${{ github.run_number }}
+          RELEASE_TAG: ${{ steps.release_meta.outputs.tag }}
+          RELEASE_TITLE: ${{ steps.release_meta.outputs.title }}
         run: |
           cd release
           sha256sum -c sha256sums
-          gh release create "sl3000-25.12.6-${RUN_NUMBER}" ./* \
+          gh release create "$RELEASE_TAG" ./* \
             --target "$RECIPE_COMMIT" \
-            --title "SL-3000 eMMC / OpenWrt 25.12.6 #${RUN_NUMBER}" \
-            --notes-file README.md
+            --title "$RELEASE_TITLE" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"

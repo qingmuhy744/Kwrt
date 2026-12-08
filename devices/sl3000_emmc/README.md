@@ -52,12 +52,11 @@ PassWall、OpenClash、Tailscale、UPnP 默认关闭。镜像内不包含任何�
 
 ## GitHub Actions 构建与发布
 
-1. 在仓库 `Settings → Secrets and variables → Actions` 中配置 `DEFAULT_WIFI_PASSWORD`（如需默认推送 Telegram 产物，同时配置 `TELEGRAM_TOKEN` 与 `TELEGRAM_CHAT_ID`）。
+1. 在仓库 `Settings → Secrets and variables → Actions` 中配置 `DEFAULT_WIFI_PASSWORD`（`TELEGRAM_TOKEN` 与 `TELEGRAM_CHAT_ID` 仅用于每日安全更新监控提醒，固件构建不再通过 Telegram 推送产物）。
 2. 打开 `Actions → SL-3000 eMMC (Pinned OpenWrt) → Run workflow`：
    - `clean_build`（默认 `false`）：勾选后跳过恢复旧下载与编译缓存，成功后仍保存新缓存；每次均在全新目录编译。
-   - `publish_release`（默认 `false`）：勾选后创建正式版 GitHub Release（标签 `sl3000-25.12.6-<run_number>`）。
-   - `telegram_artifacts`（默认 `true`）：将校验通过的固件归档（超 45 MiB 自动分卷 ZIP，附 `SHA256SUMS.txt` 与 `RESTORE.txt`）发送至 Telegram。
-3. 下载 `sl3000-emmc-<run_id>` 或 Release 附件，解压后执行 `sha256sum -c sha256sums`（macOS 用 `shasum -a 256 -c sha256sums`）核验完整性。
+   - `publish_release`（默认 `true`）：校验通过后自动创建正式版 GitHub Release（标签 `sl3000-<openwrt版本>-<YYYYMMDD-HHMM>-<8位短hash>`，标题带北京时间、短 commit hash 与构建号）；如仅想上传 Actions 产物或使用归档诊断模式，请将其设为 `false`。
+3. 从 GitHub Release 附件或 Actions 产物 `sl3000-emmc-<run_id>` 下载文件，执行 `sha256sum -c sha256sums`（macOS 用 `shasum -a 256 -c sha256sums`）核验完整性。
 
 正式构建的 `build-info.json` 固定标记 `status: "release"`、`wifi_profile: "factory-nvmem"`、`nor_profile: "read-only-factory-nvmem"`、`eeprom_fallback: "pinned-public-generic"`、`contains_private_calibration: false`。CI 对 sysupgrade 与 initramfs FIT 中的设备树节点、只读标志、NVMEM `eeprom@0` 连接、内核配置、兜底 EEPROM SHA-256、网络脚本及软件包清单逐项校验，任一校验失败均拒绝上传或发布。
 
@@ -115,7 +114,7 @@ CI 仍从锁定的 `uhttpd` 与 `libubox` 源码编译原生测试程序，验�
 
 代码库保留 `rf_test`（`rf_test.py`）与 `nor_probe`（`nor_probe.py`）两项私有排障支持，默认关闭：
 
-- 仅用于历史单机运行时 EEPROM A/B 对照或全盘只读 NOR 探测；触发时强制要求提供私有校准与随机 32 字节加密口令 Secret，仅输出 AES-256 加密归档，禁止发布 Release，也不保存编译缓存。日常固件构建与升级请始终保持两者为默认的 `false`。
+- 仅用于历史单机运行时 EEPROM A/B 对照或全盘只读 NOR 探测；触发时必须将 `publish_release` 设为 `false`，并强制要求提供私有校准与随机 32 字节加密口令 Secret，仅输出 AES-256 加密归档，禁止发布 Release，也不保存编译缓存。日常固件构建与升级请始终保持 `rf_test` 与 `nor_probe` 为默认的 `false`。
 
 ## 本地验证
 

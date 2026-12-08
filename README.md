@@ -19,7 +19,7 @@
 
 ## 构建、监控与文档
 
-- **固件构建**：在 [SL-3000 eMMC 构建页面](https://github.com/qingmuhy744/Kwrt/actions/workflows/sl3000-emmc.yml) 使用 `25.12` 分支手动触发。日常正式构建直接保持默认参数即可（`clean_build=false`、`publish_release=false`、`telegram_artifacts=true`、`rf_test=false`、`nor_probe=false`），校验通过后产物会上传至 Actions Artifacts 并推送到 Telegram。
+- **固件构建与发布**：在 [SL-3000 eMMC 构建页面](https://github.com/qingmuhy744/Kwrt/actions/workflows/sl3000-emmc.yml) 使用 `25.12` 分支手动触发。日常正式构建直接保持默认参数即可（`clean_build=false`、`publish_release=true`、`rf_test=false`、`nor_probe=false`），校验通过后会自动发布 GitHub Release（标签格式 `sl3000-<openwrt版本>-<YYYYMMDD-HHMM>-<8位短hash>`）并保留 Actions Artifacts。
 - **安全更新监控**：[SL-3000 Security Monitor](.github/workflows/sl3000-security-monitor.yml) 每日自动比对锁文件、构建清单与上游安全公告，仅针对尚未纳入的有效更新发送 Telegram 提醒。
 - **相关文档与配方**：
   - 完整硬件前提、组件锁定版本、保留配置升级与本地校验：[SL-3000 eMMC 设备说明](devices/sl3000_emmc/README.md)
