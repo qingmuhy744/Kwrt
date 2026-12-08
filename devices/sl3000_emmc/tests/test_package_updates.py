@@ -132,6 +132,17 @@ class PackageUpdateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "stable version"):
                 prepare.validate_lock(lock)
 
+    def test_go_host_dependency_override_selects_the_pinned_1_27_toolchain(self):
+        result = prepare.updated_makefile(b"PKG_BUILD_DEPENDS:=golang/host\n",
+                                          {"build_depends": "golang1.27/host"})
+        self.assertEqual(result, b"PKG_BUILD_DEPENDS:=golang1.27/host\n")
+        lock = copy.deepcopy(self.lock)
+        lock["package_updates"]["uhttpd"]["build_depends"] = "golang/host"
+        with self.assertRaisesRegex(ValueError, "Go build dependency"):
+            prepare.validate_lock(lock)
+        lock["package_updates"]["uhttpd"]["build_depends"] = "golang1.27/host"
+        prepare.validate_lock(lock)
+
     def test_host_toolchain_version_is_checked_without_installing_a_compiler_on_the_router(self):
         lock = {"package_updates": {
             "golang": {"host_version": "1.26.11", "packages": {}},

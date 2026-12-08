@@ -13,7 +13,7 @@
 
 ## 固件内容
 
-- 独立构建固定源码版本的 OpenWrt 25.12.5 / Linux 6.12，不调用上游通用定制流程。
+- 独立构建固定源码版本的 OpenWrt 25.12.6 / Linux 6.12.121，不调用上游通用定制流程。
 - 内置 Tailscale、PassWall、OpenClash 与 Mihomo 核心、UPnP、网络唤醒，以及常用存储支持。
 - 公共 Factory 模式从每台设备自己的只读 Factory 区读取 Wi-Fi 校准，不内置样本设备的私人 EEPROM；保留公开通用 EEPROM 兜底，回退后可能出现信号较差的问题。
 - 不内置订阅、节点、账号或 root 密码。首次安装启用 Wi-Fi，使用可公开的临时密码，首次登录后应立即修改管理密码和 Wi-Fi 密码。

@@ -55,7 +55,7 @@ class ArtifactCollectionTests(unittest.TestCase):
         for update in json.loads((ROOT / "sources.lock.json").read_text()).get("package_updates", {}).values():
             packages.update(update["packages"])
         self.manifest.write_text("\n".join(f"{name} - {version}" for name, version in packages.items()))
-        kernel_config = self.tree / "build_dir/target-aarch64/linux-mediatek_filogic/linux-6.12.116/.config"
+        kernel_config = self.tree / "build_dir/target-aarch64/linux-mediatek_filogic/linux-6.12.121/.config"
         kernel_config.parent.mkdir(parents=True)
         kernel_config.write_text("CONFIG_MMC=y\nCONFIG_MMC_BLOCK=y\nCONFIG_MMC_MTK=y\n" + factory_kernel_config())
         self.metadata = {"supported_devices": [verify.BOARD]}

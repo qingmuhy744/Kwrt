@@ -54,6 +54,8 @@ def validate_lock(lock):
             if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", update.get("version", "")) or not re.fullmatch(
                     r"[0-9a-f]{64}", update.get("sha256", "")):
                 raise ValueError("Source version overrides require a stable version and SHA-256")
+        if "build_depends" in update and update["build_depends"] != "golang1.27/host":
+            raise ValueError("Unsupported Go build dependency override")
         if "host_version" in update:
             toolchain = GO_TOOLCHAINS.get(name)
             if (not toolchain or source != "packages" or path != toolchain[0]
@@ -99,7 +101,8 @@ def replace_once(path, old, new):
 def updated_makefile(data, update):
     for key, variable, pattern in (("release", "PKG_RELEASE", rb"[0-9]+"),
                                    ("version", "PKG_VERSION", rb"[0-9]+(?:\.[0-9]+)+"),
-                                   ("sha256", "PKG_HASH", rb"[0-9a-f]{64}")):
+                                   ("sha256", "PKG_HASH", rb"[0-9a-f]{64}"),
+                                   ("build_depends", "PKG_BUILD_DEPENDS", rb"golang(?:[0-9.]+)?/host")):
         if key not in update:
             continue
         data, count = re.subn(rb"(?m)^" + variable.encode() + rb":=" + pattern + rb"$",

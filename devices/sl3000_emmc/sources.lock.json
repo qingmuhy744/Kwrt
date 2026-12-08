@@ -3,46 +3,54 @@
   "openwrt": {
     "url": "https://github.com/openwrt/openwrt.git",
     "release": "25.12.6",
-    "commit": "94701b14e00e4b7e4ddb1171f373684ab0f3c13d"
+    "commit": "3ba977cd0d0f2e1e0ae835c467bbc6f7f8f7b9c5"
   },
   "feeds": {
-    "packages": {"url": "https://github.com/openwrt/packages.git", "commit": "b192b111cde13c5dc6e8f2855625eef00b6e6e1c"},
-    "luci": {"url": "https://github.com/openwrt/luci.git", "commit": "b2e0be4b46ec0fd43394c081fa7c50657af14011"},
-    "routing": {"url": "https://github.com/openwrt/routing.git", "commit": "625f9d8446807708bab4eef26cdc44692164818a"},
+    "packages": {"url": "https://github.com/openwrt/packages.git", "commit": "40d6f1daaf7f79ddf48f049cdcfc20c4b3e501a5"},
+    "luci": {"url": "https://github.com/openwrt/luci.git", "commit": "397a3fe3ec07ed6a9c7860fbd3acaffd7682ef33"},
+    "routing": {"url": "https://github.com/openwrt/routing.git", "commit": "bfe1c696846e6c5bf69df97d155f639879cf9729"},
     "telephony": {"url": "https://github.com/openwrt/telephony.git", "commit": "c58ec5a6703966dcccb53d0919698c8aba3a9ef5"},
     "video": {"url": "https://github.com/openwrt/video.git", "commit": "094bf58da6682f895255a35a84349a79dab4bf95"},
-    "passwall_packages": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git", "commit": "3e11c458c552aefd348232c627fd1ed9f8f08e41"},
-    "passwall": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall.git", "commit": "56adb0e2cbcf17e419524d46841d77a79474f327", "release": "26.9.1-1"},
-    "openclash": {"url": "https://github.com/vernesong/OpenClash.git", "commit": "c3a33c1d3407956fdf8f0e0b7c1a4c52e6ad9593", "release": "v0.47.156"}
+    "passwall_packages": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git", "commit": "009e8168cbbe1262f6cb65a385a28c9b1d82ae66"},
+    "passwall": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall.git", "commit": "7b42a315d8cf94790cc2f6cac0db530f2ad6e453", "release": "26.12.1-1"},
+    "openclash": {"url": "https://github.com/vernesong/OpenClash.git", "commit": "e553e82e01c697aefbe1555261a503f425e00ccd", "release": "v0.48.002"}
   },
   "hardening": ["GHSA-v5f9-62c7-cw29"],
   "package_updates": {
     "tailscale": {
       "source": "packages",
       "path": "net/tailscale",
-      "commit": "b192b111cde13c5dc6e8f2855625eef00b6e6e1c",
-      "version": "1.104.6",
-      "sha256": "a6ea0771776ab9d3b93147cc221ad02f1b75073ce34380bb29d58b7df9863f44",
-      "packages": {"tailscale": "1.104.6-r1"}
+      "commit": "bff6d6593f87cd1e7938f914573b1e236933348d",
+      "version": "1.106.4",
+      "sha256": "6bfa4ff98d97323bce5d6628b02263f6aa01ca9e956bcea1483ac8f68165a66b",
+      "build_depends": "golang1.27/host",
+      "packages": {"tailscale": "1.106.4-r1"}
+    },
+    "xray-core": {
+      "source": "passwall_packages",
+      "path": "xray-core",
+      "commit": "009e8168cbbe1262f6cb65a385a28c9b1d82ae66",
+      "build_depends": "golang1.27/host",
+      "packages": {"xray-core": "26.11.9-r1"}
     },
     "golang": {
       "source": "packages",
       "path": "lang/golang/golang1.26",
-      "commit": "b192b111cde13c5dc6e8f2855625eef00b6e6e1c",
+      "commit": "40d6f1daaf7f79ddf48f049cdcfc20c4b3e501a5",
       "host_version": "1.26.11",
       "packages": {}
     },
     "golang1.27": {
       "source": "packages",
       "path": "lang/golang/golang1.27",
-      "commit": "b192b111cde13c5dc6e8f2855625eef00b6e6e1c",
+      "commit": "40d6f1daaf7f79ddf48f049cdcfc20c4b3e501a5",
       "host_version": "1.27.4",
       "packages": {}
     },
     "ubus": {
       "source": "openwrt",
       "path": "package/system/ubus",
-      "commit": "94701b14e00e4b7e4ddb1171f373684ab0f3c13d",
+      "commit": "3ba977cd0d0f2e1e0ae835c467bbc6f7f8f7b9c5",
       "release": "3",
       "packages": {
         "libubus-lua": "2026.06.28~24864e78-r3",
@@ -76,11 +84,11 @@
     "hostapd": {
       "source": "openwrt",
       "path": "package/network/services/hostapd",
-      "commit": "94701b14e00e4b7e4ddb1171f373684ab0f3c13d",
-      "release": "8",
+      "commit": "3ba977cd0d0f2e1e0ae835c467bbc6f7f8f7b9c5",
+      "release": "10",
       "packages": {
-        "hostapd-common": "2025.08.26~ca266cc2-r8",
-        "wpad-basic-mbedtls": "2025.08.26~ca266cc2-r8"
+        "hostapd-common": "2025.08.26~ca266cc2-r10",
+        "wpad-basic-mbedtls": "2025.08.26~ca266cc2-r10"
       },
       "patches": [
         {
@@ -93,16 +101,16 @@
     "dns2socks": {
       "source": "passwall_packages",
       "path": "dns2socks",
-      "commit": "3ce5cebb8033b0ac8e4d314066b9e2bfc1e1b258",
+      "commit": "009e8168cbbe1262f6cb65a385a28c9b1d82ae66",
       "packages": {
         "dns2socks": "2.1-r3"
       }
     }
   },
   "mihomo": {
-    "version": "1.19.33",
-    "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.33/mihomo-linux-arm64-v1.19.33.gz",
-    "sha256": "ba408b317080ee265c46cb923a50018c1b82cbd708551cdd46a1e3e307396187"
+    "version": "1.19.34",
+    "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/mihomo-linux-arm64-v1.19.34.gz",
+    "sha256": "daaf78a6240a282cdfd75bcbf98fe321f6bd52765cc29e79f344191198f0b50f"
   },
   "mt76_eeprom": {
     "commit": "39c960c3ada558b4c2e7915772483d3731573d09",
