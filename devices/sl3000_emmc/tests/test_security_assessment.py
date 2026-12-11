@@ -405,10 +405,13 @@ class AssessmentTests(unittest.TestCase):
         data = baseline()
         data["packages"].update({
             "ca-bundle": "20260816-r2", "ca-certificates": "20260816-r2",
+            "dropbear": "2026.95-r1",
             "miniupnpd-nftables": "2.3.9-r2",
         })
         self.assertEqual(assessment.packages_for("ca-certificates", data),
                          {"ca-bundle": "20260816-r2", "ca-certificates": "20260816-r2"})
+        self.assertEqual(assessment.packages_for("dropbear", data),
+                         {"dropbear": "2026.95-r1"})
         self.assertEqual(assessment.packages_for("miniupnpd", data),
                          {"miniupnpd-nftables": "2.3.9-r2"})
 

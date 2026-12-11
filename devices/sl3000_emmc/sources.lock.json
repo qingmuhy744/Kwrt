@@ -3,54 +3,45 @@
   "openwrt": {
     "url": "https://github.com/openwrt/openwrt.git",
     "release": "25.12.6",
-    "commit": "3ba977cd0d0f2e1e0ae835c467bbc6f7f8f7b9c5"
+    "commit": "d80caea873a6fefb82cfa2839b8dc69f14a1a945"
   },
   "feeds": {
-    "packages": {"url": "https://github.com/openwrt/packages.git", "commit": "40d6f1daaf7f79ddf48f049cdcfc20c4b3e501a5"},
-    "luci": {"url": "https://github.com/openwrt/luci.git", "commit": "397a3fe3ec07ed6a9c7860fbd3acaffd7682ef33"},
+    "packages": {"url": "https://github.com/openwrt/packages.git", "commit": "9e2f5d8e57f12a79ca90cd40d38452047fcb4e40"},
+    "luci": {"url": "https://github.com/openwrt/luci.git", "commit": "beae2460a7251e7060bc7d4bd0ca697f8b0c03fc"},
     "routing": {"url": "https://github.com/openwrt/routing.git", "commit": "bfe1c696846e6c5bf69df97d155f639879cf9729"},
     "telephony": {"url": "https://github.com/openwrt/telephony.git", "commit": "c58ec5a6703966dcccb53d0919698c8aba3a9ef5"},
     "video": {"url": "https://github.com/openwrt/video.git", "commit": "094bf58da6682f895255a35a84349a79dab4bf95"},
-    "passwall_packages": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git", "commit": "009e8168cbbe1262f6cb65a385a28c9b1d82ae66"},
+    "passwall_packages": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git", "commit": "21737c8705fee0f8deaf95acc024fce5038b68cd"},
     "passwall": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall.git", "commit": "7b42a315d8cf94790cc2f6cac0db530f2ad6e453", "release": "26.12.1-1"},
     "openclash": {"url": "https://github.com/vernesong/OpenClash.git", "commit": "e553e82e01c697aefbe1555261a503f425e00ccd", "release": "v0.48.002"}
   },
   "hardening": ["GHSA-v5f9-62c7-cw29"],
   "package_updates": {
-    "tailscale": {
-      "source": "packages",
-      "path": "net/tailscale",
-      "commit": "bff6d6593f87cd1e7938f914573b1e236933348d",
-      "version": "1.106.4",
-      "sha256": "6bfa4ff98d97323bce5d6628b02263f6aa01ca9e956bcea1483ac8f68165a66b",
-      "build_depends": "golang1.27/host",
-      "packages": {"tailscale": "1.106.4-r1"}
-    },
     "xray-core": {
       "source": "passwall_packages",
       "path": "xray-core",
-      "commit": "009e8168cbbe1262f6cb65a385a28c9b1d82ae66",
+      "commit": "21737c8705fee0f8deaf95acc024fce5038b68cd",
       "build_depends": "golang1.27/host",
       "packages": {"xray-core": "26.11.9-r1"}
     },
     "golang": {
       "source": "packages",
       "path": "lang/golang/golang1.26",
-      "commit": "40d6f1daaf7f79ddf48f049cdcfc20c4b3e501a5",
+      "commit": "9e2f5d8e57f12a79ca90cd40d38452047fcb4e40",
       "host_version": "1.26.11",
       "packages": {}
     },
     "golang1.27": {
       "source": "packages",
       "path": "lang/golang/golang1.27",
-      "commit": "40d6f1daaf7f79ddf48f049cdcfc20c4b3e501a5",
+      "commit": "9e2f5d8e57f12a79ca90cd40d38452047fcb4e40",
       "host_version": "1.27.4",
       "packages": {}
     },
     "ubus": {
       "source": "openwrt",
       "path": "package/system/ubus",
-      "commit": "3ba977cd0d0f2e1e0ae835c467bbc6f7f8f7b9c5",
+      "commit": "d80caea873a6fefb82cfa2839b8dc69f14a1a945",
       "release": "3",
       "packages": {
         "libubus-lua": "2026.06.28~24864e78-r3",
@@ -84,7 +75,7 @@
     "hostapd": {
       "source": "openwrt",
       "path": "package/network/services/hostapd",
-      "commit": "3ba977cd0d0f2e1e0ae835c467bbc6f7f8f7b9c5",
+      "commit": "d80caea873a6fefb82cfa2839b8dc69f14a1a945",
       "release": "10",
       "packages": {
         "hostapd-common": "2025.08.26~ca266cc2-r10",
@@ -97,14 +88,6 @@
           "sha256": "0d6ae295acb49f6e9c605b2e80da045d9e52c757514f4370ed33f598ff8348d5"
         }
       ]
-    },
-    "dns2socks": {
-      "source": "passwall_packages",
-      "path": "dns2socks",
-      "commit": "009e8168cbbe1262f6cb65a385a28c9b1d82ae66",
-      "packages": {
-        "dns2socks": "2.1-r3"
-      }
     }
   },
   "mihomo": {

@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 # including ABI suffixes and mutually exclusive TLS variants.
 COMPONENTS = {
     "uhttpd": ("openwrt", "package/network/services/uhttpd", ("uhttpd", "uhttpd-mod-*"), "openwrt/uhttpd"),
+    "dropbear": ("openwrt", "package/network/services/dropbear", ("dropbear",), None),
     "odhcpd": ("openwrt", "package/network/services/odhcpd", ("odhcpd", "odhcpd-ipv6only"), "openwrt/odhcpd"),
     "rpcd": ("openwrt", "package/system/rpcd", ("rpcd", "rpcd-mod-file", "rpcd-mod-iwinfo", "rpcd-mod-ucode", "rpcd-mod-rpcsys"), "openwrt/rpcd"),
     "ubus": ("openwrt", "package/system/ubus", ("ubus", "ubusd", "libubus*"), "openwrt/ubus"),

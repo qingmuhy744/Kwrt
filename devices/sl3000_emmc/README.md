@@ -2,7 +2,7 @@
 
 **本仓库仅服务于 SL-3000 eMMC。** 不维护其他路由器或 SL-3000 非 eMMC 版本；仓库中其他设备目录仅为上游历史保留，不属于支持范围。即使同为 SL-3000 eMMC，刷入前仍须核对下列硬件与分区条件。
 
-本目录独立构建固定来源的正式版 OpenWrt **25.12.6 / Linux 6.12.121**（锁定 `openwrt-25.12` 分支安全基线提交 `3ba977cd0d0f`）。不调用 Kwrt 通用定制脚本，不关闭内核 ABI 校验，不拉取滚动版本。
+本目录独立构建固定来源的正式版 OpenWrt **25.12.6 / Linux 6.12.121**（锁定 `openwrt-25.12` 分支安全基线提交 `d80caea873a6`）。不调用 Kwrt 通用定制脚本，不关闭内核 ABI 校验，不拉取滚动版本。
 
 ## 适用设备与硬件前提
 
@@ -34,7 +34,7 @@
 ## 内置内容
 
 - Tailscale（`1.106.4`）与官方 feed 的 `luci-app-tailscale-community`。
-- PassWall（`26.12.1`）、Xray（`26.11.9`）、sing-box（`1.14.8`）、ChinaDNS-NG、dns2socks、dnsmasq-full、nft socket/tproxy 模块。
+- PassWall（`26.12.1`）、Xray（`26.11.9`）、sing-box（`1.14.9`）、ChinaDNS-NG、dns2socks、dnsmasq-full、nft socket/tproxy 模块。
 - OpenClash（`0.48.002`）与已内置的 AArch64 Mihomo Meta 核心（`1.19.34`），首次配置不需要另行下载核心。
 - 保留 OpenClash 所需的 Ruby/YAML，关闭可选的 Ruby YJIT，避免从源码构建 Rust/LLVM 工具链。配置校验拒绝开启 YJIT，产物校验确认未生成 Rust 主机工具链。
 - nftables UPnP、LuCI 网络唤醒与 etherwake、vnStat 流量统计。
@@ -69,18 +69,18 @@ PassWall、OpenClash、Tailscale、UPnP 默认关闭。镜像内不包含任何�
 
 所有上游仓库、分支与 40 位提交 SHA 均锁定在 `sources.lock.json`：
 
-- **OpenWrt 主树与官方 Feeds**：锁定 `openwrt-25.12` 提交 `3ba977cd0d0f`（`25.12.6` 后续维护基线，内核 **Linux `6.12.121`**、`mac80211` `6.18.67`、`mt76` `2026.03.19~39c960c3-r3`）及配套官方 `packages`（`40d6f1daaf7f`）、`luci`（`397a3fe3ec07`）、`routing`（`bfe1c696846e`）、`telephony`（`c58ec5a67039`）、`video`（`094bf58da668`）。该基线包含 `mbedtls` `3.6.8-r1`、`dnsmasq` `2.93-r4` 的 CVE 修复、`ucode` `2026.07.09~b885dd0f-r5`，以及 `hostapd` 的 ubus/ucode 修复（基线发布号 `-r9`）。此前已纳入的 `musl`（`CVE-2026-107891`）、`uhttpd`（`2026.11.05~93b05e0b-r1`）、`rpcd`（`2026.10.04~d99f703e-r1`）、`openssl`（`3.5.9-r1`）、`ca-certificates`（`20260816-r2`）、`cgi-io`、`nghttp2`（`1.70.0-r1`）、`bind`（`9.20.30-r1`）、`curl`（`8.23.0-r1`）、`miniupnpd`（`2.3.9-r2`）及 `hostapd` RRM 信标报告修复仍由该基线直接包含。
+- **OpenWrt 主树与官方 Feeds**：锁定 `openwrt-25.12` 提交 `d80caea873a6`（`25.12.6` 后续维护基线，内核 **Linux `6.12.121`**、`mac80211` `6.18.67`、`mt76` `2026.03.19~39c960c3-r3`）及配套官方 `packages`（`9e2f5d8e57f1`）、`luci`（`beae2460a725`）、`routing`（`bfe1c696846e`）、`telephony`（`c58ec5a67039`）、`video`（`094bf58da668`）。该基线包含 `dropbear` `2026.95-r1`（修复 `CVE-2026-146431` 及 root `authorized_keys` / `-t` 认证检查）、`uhttpd` `2026.11.05~93b05e0b-r3`（默认自签证书 P-384 加固）、`wifi-scripts` 0 dBm 功率与 `noscan` 修复、`mbedtls` `3.6.8-r1`、`dnsmasq` `2.93-r4`、`ucode` `2026.07.09~b885dd0f-r5`，以及 `hostapd` 的 ubus/ucode 修复（基线发布号 `-r9`）；官方 `packages` 已原生包含 `tailscale` `1.106.4-r1`（构建依赖 `golang1.27/host`）。此前已纳入的 `musl`（`CVE-2026-107891`）、`rpcd`（`2026.10.04~d99f703e-r1`）、`openssl`（`3.5.9-r1`）、`ca-certificates`（`20260816-r2`）、`cgi-io`、`nghttp2`（`1.70.0-r1`）、`bind`（`9.20.30-r1`）、`curl`（`8.23.0-r1`）、`miniupnpd`（`2.3.9-r2`）及 `hostapd` RRM 信标报告修复仍由该基线直接包含。
 - **单独固定的包更新（`package_updates`）与内置组件**：
 
 | 组件 | 锁定版本 | 说明 |
 | --- | --- | --- |
-| Tailscale | `1.106.4-r1` | 导入官方 `packages` 配方 `bff6d6593f87`，固定上游稳定版 `v1.106.4` 源码包 SHA-256；`PKG_BUILD_DEPENDS` 指向本树的 `golang1.27/host` |
-| Xray | `26.11.9-r1` | 使用 `passwall_packages` `009e8168cbbe`，并把构建依赖改到 `golang1.27/host`（上游 `go.mod` 要求 Go 1.27，25.12 默认 `golang/host` 仍是 Go 1.26） |
-| sing-box | `1.14.8-r1` | 同一 `passwall_packages` 提交，继续使用默认 Go `1.26.11` |
-| Go 1.26 / Go 1.27 构建工具链 | `1.26.11` / `1.27.4` | 官方 `openwrt-25.12` packages 仍是这两个版本；编译器不安装到路由器，CI 收集安全清单时逐一核验实际主机编译器版本 |
+| Tailscale | `1.106.4-r1` | 由锁定的官方 `packages` 基线 `9e2f5d8e57f1` 原生提供（`PKG_BUILD_DEPENDS` 已指向 `golang1.27/host`），不再需要单独的 `package_updates` 覆盖 |
+| Xray | `26.11.9-r1` | 使用 `passwall_packages` `21737c8705fe`，并把构建依赖改到 `golang1.27/host`（上游 `go.mod` 要求 Go 1.27，25.12 默认 `golang/host` 仍是 Go 1.26） |
+| sing-box | `1.14.9-r1` | 同一 `passwall_packages` 提交 `21737c8705fe`（`go.mod` 为 `go 1.26.0`），继续使用默认 Go `1.26.11` |
+| Go 1.26 / Go 1.27 构建工具链 | `1.26.11` / `1.27.4` | 锁定自官方 `packages` `9e2f5d8e57f1`；编译器不安装到路由器，CI 收集安全清单时逐一核验实际主机编译器版本 |
 | ubus | `2026.06.28~24864e78-r3` | 在基线源码上回移 `3930745d8593`、`5331c00f37f7`、`955ff3f7030c`、`bde609c2400e` 四个上游修复并递增发布号 |
 | hostapd / wpad | `2025.08.26~ca266cc2-r10` | 在基线 `-r9` 源码上应用本地 `900-apsta-reset-clients.patch` 并递增发布号至 `-r10` |
-| dns2socks | `2.1-r3` | 导入 `passwall_packages` 提交 `009e8168cbbe` 的本地 `src/` 配方（避免上游删除旧 `SourceCode.zip` 附件导致下载失败） |
+| dns2socks | `2.1-r3` | 由锁定的 `passwall_packages` 提交 `21737c8705fe` 原生提供本地 `src/` 配方 |
 | Mihomo | `1.19.34-r1` | 固定上游正式版 `v1.19.34` AArch64 二进制并校验 SHA-256 与 ELF 架构 |
 | LuCI 挂载权限加固 | `GHSA-v5f9-62c7-cw29` | `hardening.py` 移除 `luci-mod-system-mounts` 对 `/etc/crontabs/root` 的多余写权限，产物校验从 SquashFS 实读 ACL 复核 |
 
