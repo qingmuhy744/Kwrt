@@ -3,51 +3,60 @@
   "openwrt": {
     "url": "https://github.com/openwrt/openwrt.git",
     "release": "25.12.6",
-    "commit": "d80caea873a6fefb82cfa2839b8dc69f14a1a945"
+    "commit": "6f0284357a3d4e0ae8eb71aeb0dcd9e362ed66ef"
   },
   "feeds": {
-    "packages": {"url": "https://github.com/openwrt/packages.git", "commit": "9e2f5d8e57f12a79ca90cd40d38452047fcb4e40"},
-    "luci": {"url": "https://github.com/openwrt/luci.git", "commit": "beae2460a7251e7060bc7d4bd0ca697f8b0c03fc"},
+    "packages": {"url": "https://github.com/openwrt/packages.git", "commit": "e3f8990d8a89b99b74ec5e2d02b7c4ea7cf6a9bd"},
+    "luci": {"url": "https://github.com/openwrt/luci.git", "commit": "4574ce50db23612dffab7edd4ea2c3ac4bdc72c6"},
     "routing": {"url": "https://github.com/openwrt/routing.git", "commit": "bfe1c696846e6c5bf69df97d155f639879cf9729"},
     "telephony": {"url": "https://github.com/openwrt/telephony.git", "commit": "c58ec5a6703966dcccb53d0919698c8aba3a9ef5"},
     "video": {"url": "https://github.com/openwrt/video.git", "commit": "094bf58da6682f895255a35a84349a79dab4bf95"},
-    "passwall_packages": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git", "commit": "21737c8705fee0f8deaf95acc024fce5038b68cd"},
-    "passwall": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall.git", "commit": "7b42a315d8cf94790cc2f6cac0db530f2ad6e453", "release": "26.12.1-1"},
+    "passwall_packages": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git", "commit": "bebbcc24c9d6b2736763d0b35f478ca294d4d52c"},
+    "passwall": {"url": "https://github.com/Openwrt-Passwall/openwrt-passwall.git", "commit": "e4b4564e867e170708c122ab21481b4966401afd", "release": "26.12.13-1"},
     "openclash": {"url": "https://github.com/vernesong/OpenClash.git", "commit": "e553e82e01c697aefbe1555261a503f425e00ccd", "release": "v0.48.002"}
   },
   "hardening": ["GHSA-v5f9-62c7-cw29"],
   "package_updates": {
+    "tailscale": {
+      "source": "packages",
+      "path": "net/tailscale",
+      "commit": "e3f8990d8a89b99b74ec5e2d02b7c4ea7cf6a9bd",
+      "version": "1.106.7",
+      "release": "1",
+      "sha256": "2d94275c1370e6cf1e759fb292ba2b9907cf96de53094b9af19b12ae52abc38e",
+      "packages": {"tailscale": "1.106.7-r1"}
+    },
     "xray-core": {
       "source": "passwall_packages",
       "path": "xray-core",
-      "commit": "21737c8705fee0f8deaf95acc024fce5038b68cd",
+      "commit": "bebbcc24c9d6b2736763d0b35f478ca294d4d52c",
       "build_depends": "golang1.27/host",
       "packages": {"xray-core": "26.11.9-r1"}
     },
     "golang": {
       "source": "packages",
       "path": "lang/golang/golang1.26",
-      "commit": "9e2f5d8e57f12a79ca90cd40d38452047fcb4e40",
-      "host_version": "1.26.11",
+      "commit": "e3f8990d8a89b99b74ec5e2d02b7c4ea7cf6a9bd",
+      "host_version": "1.26.12",
       "packages": {}
     },
     "golang1.27": {
       "source": "packages",
       "path": "lang/golang/golang1.27",
-      "commit": "9e2f5d8e57f12a79ca90cd40d38452047fcb4e40",
-      "host_version": "1.27.4",
+      "commit": "e3f8990d8a89b99b74ec5e2d02b7c4ea7cf6a9bd",
+      "host_version": "1.27.5",
       "packages": {}
     },
     "ubus": {
       "source": "openwrt",
       "path": "package/system/ubus",
-      "commit": "d80caea873a6fefb82cfa2839b8dc69f14a1a945",
-      "release": "3",
+      "commit": "6f0284357a3d4e0ae8eb71aeb0dcd9e362ed66ef",
+      "release": "4",
       "packages": {
-        "libubus-lua": "2026.06.28~24864e78-r3",
-        "libubus20251202": "2026.06.28~24864e78-r3",
-        "ubus": "2026.06.28~24864e78-r3",
-        "ubusd": "2026.06.28~24864e78-r3"
+        "libubus-lua": "2026.06.28~24864e78-r4",
+        "libubus20251202": "2026.06.28~24864e78-r4",
+        "ubus": "2026.06.28~24864e78-r4",
+        "ubusd": "2026.06.28~24864e78-r4"
       },
       "patches": [
         {
@@ -69,17 +78,22 @@
           "file": "ubus/004-acl-filename.patch",
           "commit": "bde609c2400e06f18986c359db87831732316a99",
           "sha256": "4aa0c65d3e5805c69842a4ceb5d804944832e0462b071d1f8d44e6c63dee2145"
+        },
+        {
+          "file": "ubus/005-event-register-refused-handler.patch",
+          "commit": "faa929a7e720815e972768ce1bb04c4e572a1332",
+          "sha256": "da298401d04c9703936825a6267f6a8b958e0359d669c72818186ae620e3c6c5"
         }
       ]
     },
     "hostapd": {
       "source": "openwrt",
       "path": "package/network/services/hostapd",
-      "commit": "d80caea873a6fefb82cfa2839b8dc69f14a1a945",
-      "release": "10",
+      "commit": "6f0284357a3d4e0ae8eb71aeb0dcd9e362ed66ef",
+      "release": "11",
       "packages": {
-        "hostapd-common": "2025.08.26~ca266cc2-r10",
-        "wpad-basic-mbedtls": "2025.08.26~ca266cc2-r10"
+        "hostapd-common": "2025.08.26~ca266cc2-r11",
+        "wpad-basic-mbedtls": "2025.08.26~ca266cc2-r11"
       },
       "patches": [
         {
@@ -91,9 +105,9 @@
     }
   },
   "mihomo": {
-    "version": "1.19.34",
-    "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/mihomo-linux-arm64-v1.19.34.gz",
-    "sha256": "daaf78a6240a282cdfd75bcbf98fe321f6bd52765cc29e79f344191198f0b50f"
+    "version": "1.19.35",
+    "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-arm64-v1.19.35.gz",
+    "sha256": "c905e5b269be631c0b0335ea23e26693d168f01ffc6bedcd818f6e7fa86fcf94"
   },
   "mt76_eeprom": {
     "commit": "39c960c3ada558b4c2e7915772483d3731573d09",

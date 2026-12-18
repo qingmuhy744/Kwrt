@@ -2,7 +2,7 @@
 
 **本仓库仅服务于 SL-3000 eMMC。** 不维护其他路由器或 SL-3000 非 eMMC 版本；仓库中其他设备目录仅为上游历史保留，不属于支持范围。即使同为 SL-3000 eMMC，刷入前仍须核对下列硬件与分区条件。
 
-本目录独立构建固定来源的正式版 OpenWrt **25.12.6 / Linux 6.12.121**（锁定 `openwrt-25.12` 分支安全基线提交 `d80caea873a6`）。不调用 Kwrt 通用定制脚本，不关闭内核 ABI 校验，不拉取滚动版本。
+本目录独立构建固定来源的正式版 OpenWrt **25.12.6 / Linux 6.12.122**（锁定 `openwrt-25.12` 分支安全基线提交 `6f0284357a3d`）。不调用 Kwrt 通用定制脚本，不关闭内核 ABI 校验，不拉取滚动版本。
 
 ## 适用设备与硬件前提
 
@@ -25,7 +25,7 @@
 
 在 5 GHz 单射频同时承载 STA 上联（WISP）与本地 AP 时，若上游路由器偶发异常 beacon（如丢失 VHT 字段触发 `mac80211` `appears to change mode`）导致 STA 短暂重连，内核 `stop_ap` 会清空无线站点表及密钥，但上游 OpenWrt `hostapd` 的 ucode 停止路径（`uc_hostapd_iface_stop`）原本仍将旧终端保留为已关联、已授权状态，导致下游设备陷入“显示已连接但无法收发包”的假死，直到漫长的 inactivity 超时或手动开关 Wi-Fi 才能恢复。
 
-锁文件在官方 `hostapd`（`2025.08.26~ca266cc2-r10`）基础上纳入本地补丁 `patches/hostapd/900-apsta-reset-clients.patch`（`origin: local`，校验 SHA-256）：
+锁文件在官方 `hostapd`（`2025.08.26~ca266cc2-r11`）基础上纳入本地补丁 `patches/hostapd/900-apsta-reset-clients.patch`（`origin: local`，校验 SHA-256）：
 
 - 在 `hostapd_drv_stop_ap()` 移除内核密钥前，先向当前 BSS 已关联客户端逐台发送解除认证通知（支持 PMF 受保护帧），随后立即调用 `hostapd_free_stas()` 清空 `hostapd` 用户态残留客户端表，使终端在 1–3 秒内随 AP 恢复立即干净重连。
 - 补丁不改变 PMF、换钥、信道选择、驱动或 STA 重连状态机；它修正断线后的状态同步，不会消除上游 AP 自身的信标波动。若上游 5 GHz AP 存在 Wi-Fi 6/VHT 信标抖动，同射频中继可将 `radio1` 设为 `channel='auto'` 与 `htmode='VHT80'` 以稳定跟随上联信道。
@@ -33,9 +33,9 @@
 
 ## 内置内容
 
-- Tailscale（`1.106.4`）与官方 feed 的 `luci-app-tailscale-community`。
-- PassWall（`26.12.1`）、Xray（`26.11.9`）、sing-box（`1.14.9`）、ChinaDNS-NG、dns2socks、dnsmasq-full、nft socket/tproxy 模块。
-- OpenClash（`0.48.002`）与已内置的 AArch64 Mihomo Meta 核心（`1.19.34`），首次配置不需要另行下载核心。
+- Tailscale（`1.106.7`）与官方 feed 的 `luci-app-tailscale-community`。
+- PassWall（`26.12.13`）、Xray（`26.11.9`）、sing-box（`1.14.10`）、ChinaDNS-NG、dns2socks、dnsmasq-full、nft socket/tproxy 模块。
+- OpenClash（`0.48.002`）与已内置的 AArch64 Mihomo Meta 核心（`1.19.35`），首次配置不需要另行下载核心。
 - 保留 OpenClash 所需的 Ruby/YAML，关闭可选的 Ruby YJIT，避免从源码构建 Rust/LLVM 工具链。配置校验拒绝开启 YJIT，产物校验确认未生成 Rust 主机工具链。
 - nftables UPnP、LuCI 网络唤醒与 etherwake、vnStat 流量统计。
 - MMC、USB 3、ext4、F2FS、block-mount 和分区/文件系统检查工具。
@@ -69,19 +69,19 @@ PassWall、OpenClash、Tailscale、UPnP 默认关闭。镜像内不包含任何�
 
 所有上游仓库、分支与 40 位提交 SHA 均锁定在 `sources.lock.json`：
 
-- **OpenWrt 主树与官方 Feeds**：锁定 `openwrt-25.12` 提交 `d80caea873a6`（`25.12.6` 后续维护基线，内核 **Linux `6.12.121`**、`mac80211` `6.18.67`、`mt76` `2026.03.19~39c960c3-r3`）及配套官方 `packages`（`9e2f5d8e57f1`）、`luci`（`beae2460a725`）、`routing`（`bfe1c696846e`）、`telephony`（`c58ec5a67039`）、`video`（`094bf58da668`）。该基线包含 `dropbear` `2026.95-r1`（修复 `CVE-2026-146431` 及 root `authorized_keys` / `-t` 认证检查）、`uhttpd` `2026.11.05~93b05e0b-r3`（默认自签证书 P-384 加固）、`wifi-scripts` 0 dBm 功率与 `noscan` 修复、`mbedtls` `3.6.8-r1`、`dnsmasq` `2.93-r4`、`ucode` `2026.07.09~b885dd0f-r5`，以及 `hostapd` 的 ubus/ucode 修复（基线发布号 `-r9`）；官方 `packages` 已原生包含 `tailscale` `1.106.4-r1`（构建依赖 `golang1.27/host`）。此前已纳入的 `musl`（`CVE-2026-107891`）、`rpcd`（`2026.10.04~d99f703e-r1`）、`openssl`（`3.5.9-r1`）、`ca-certificates`（`20260816-r2`）、`cgi-io`、`nghttp2`（`1.70.0-r1`）、`bind`（`9.20.30-r1`）、`curl`（`8.23.0-r1`）、`miniupnpd`（`2.3.9-r2`）及 `hostapd` RRM 信标报告修复仍由该基线直接包含。
+- **OpenWrt 主树与官方 Feeds**：锁定 `openwrt-25.12` 提交 `6f0284357a3d`（`25.12.6` 后续维护基线，内核 **Linux `6.12.122`**、`mac80211` `6.18.67`、`mt76` `2026.03.19~39c960c3-r3`）及配套官方 `packages`（`e3f8990d8a89`）、`luci`（`4574ce50db23`）、`routing`（`bfe1c696846e`）、`telephony`（`c58ec5a67039`）、`video`（`094bf58da668`）。该基线包含 `openssl` `3.5.10-r1`、`hostapd` 基线 `-r10`（含 w1.fi 2026-2/3/4/5 四项安全修复）、`dnsmasq` 7 项 CVE/漏洞修复、`procd` / `ustream-ssl` / `busybox` 安全修复、`odhcpd`（2026-12-14）、`dropbear` `2026.95-r1`（修复 `CVE-2026-146431`、root 认证校验并启用 ECC P-521）、`uhttpd` `2026.11.05~93b05e0b-r3`、`wifi-scripts` 0 dBm 功率与 `noscan` 修复、`mbedtls` `3.6.8-r1`、`ucode` `2026.07.09~b885dd0f-r5`。此前已纳入的 `musl`（`CVE-2026-107891`）、`rpcd`（`2026.10.04~d99f703e-r1`）、`ca-certificates`（`20260816-r2`）、`cgi-io`、`nghttp2`（`1.70.0-r1`）、`bind`（`9.20.30-r1`）、`curl`（`8.23.0-r1`）、`miniupnpd`（`2.3.9-r2`）及 `hostapd` RRM 信标报告修复仍由该基线直接包含。
 - **单独固定的包更新（`package_updates`）与内置组件**：
 
 | 组件 | 锁定版本 | 说明 |
 | --- | --- | --- |
-| Tailscale | `1.106.4-r1` | 由锁定的官方 `packages` 基线 `9e2f5d8e57f1` 原生提供（`PKG_BUILD_DEPENDS` 已指向 `golang1.27/host`），不再需要单独的 `package_updates` 覆盖 |
-| Xray | `26.11.9-r1` | 使用 `passwall_packages` `21737c8705fe`，并把构建依赖改到 `golang1.27/host`（上游 `go.mod` 要求 Go 1.27，25.12 默认 `golang/host` 仍是 Go 1.26） |
-| sing-box | `1.14.9-r1` | 同一 `passwall_packages` 提交 `21737c8705fe`（`go.mod` 为 `go 1.26.0`），继续使用默认 Go `1.26.11` |
-| Go 1.26 / Go 1.27 构建工具链 | `1.26.11` / `1.27.4` | 锁定自官方 `packages` `9e2f5d8e57f1`；编译器不安装到路由器，CI 收集安全清单时逐一核验实际主机编译器版本 |
-| ubus | `2026.06.28~24864e78-r3` | 在基线源码上回移 `3930745d8593`、`5331c00f37f7`、`955ff3f7030c`、`bde609c2400e` 四个上游修复并递增发布号 |
-| hostapd / wpad | `2025.08.26~ca266cc2-r10` | 在基线 `-r9` 源码上应用本地 `900-apsta-reset-clients.patch` 并递增发布号至 `-r10` |
-| dns2socks | `2.1-r3` | 由锁定的 `passwall_packages` 提交 `21737c8705fe` 原生提供本地 `src/` 配方 |
-| Mihomo | `1.19.34-r1` | 固定上游正式版 `v1.19.34` AArch64 二进制并校验 SHA-256 与 ELF 架构 |
+| Tailscale | `1.106.7-r1` | 基于官方 `packages` 基线 `e3f8990d8a89`（`PKG_BUILD_DEPENDS` 已指向 `golang1.27/host`）锁定上游正式版 `v1.106.7` 源码包 SHA-256 |
+| Xray | `26.11.9-r1` | 使用 `passwall_packages` `bebbcc24c9d6`，并把构建依赖改到 `golang1.27/host`（上游 `go.mod` 要求 Go 1.27，25.12 默认 `golang/host` 仍是 Go 1.26） |
+| sing-box | `1.14.10-r1` | 同一 `passwall_packages` 提交 `bebbcc24c9d6`（`go.mod` 为 `go 1.26.0`），继续使用默认 Go `1.26.12` |
+| Go 1.26 / Go 1.27 构建工具链 | `1.26.12` / `1.27.5` | 锁定自官方 `packages` `e3f8990d8a89` 安全更新；编译器不安装到路由器，CI 收集安全清单时逐一核验实际主机编译器版本 |
+| ubus | `2026.06.28~24864e78-r4` | 在基线源码上回移 `3930745d8593`、`5331c00f37f7`、`955ff3f7030c`、`bde609c2400e`、`faa929a7e720` 五个上游修复并递增发布号 |
+| hostapd / wpad | `2025.08.26~ca266cc2-r11` | 在含 w1.fi 2026-2..5 修复的基线 `-r10` 源码上应用本地 `900-apsta-reset-clients.patch` 并递增发布号至 `-r11` |
+| dns2socks | `2.1-r3` | 由锁定的 `passwall_packages` 提交 `bebbcc24c9d6` 原生提供本地 `src/` 配方 |
+| Mihomo | `1.19.35-r1` | 固定上游正式版 `v1.19.35` AArch64 二进制并校验 SHA-256 与 ELF 架构 |
 | LuCI 挂载权限加固 | `GHSA-v5f9-62c7-cw29` | `hardening.py` 移除 `luci-mod-system-mounts` 对 `/etc/crontabs/root` 的多余写权限，产物校验从 SquashFS 实读 ACL 复核 |
 
 CI 仍从锁定的 `uhttpd` 与 `libubox` 源码编译原生测试程序，验证 `/ubus` list 参数类型、长度、512 项上限、去重及响应大小边界。
@@ -90,7 +90,7 @@ CI 仍从锁定的 `uhttpd` 与 `libubox` 源码编译原生测试程序，验�
 
 适用于已在运行本项目的 SL-3000 eMMC（相同 eMMC GPT 布局）：
 
-1. 升级前若启用了 vnStat，可先执行 `/etc/init.d/vnstat stop` 使最新统计落盘，再在 LuCI `系统 → 备份/升级` 下载一份离线配置备份到本地电脑（跨内核小版本如 `6.12.116 → 6.12.121` 升级前务必保留离线备份与旧版可用固件，并备好有线连接方式）。
+1. 升级前若启用了 vnStat，可先执行 `/etc/init.d/vnstat stop` 使最新统计落盘，再在 LuCI `系统 → 备份/升级` 下载一份离线配置备份到本地电脑（跨内核小版本如 `6.12.121 → 6.12.122` 升级前务必保留离线备份与旧版可用固件，并备好有线连接方式）。
 2. 在 LuCI 上传解压并校验过 `sha256sums` 的 `openwrt-mediatek-filogic-sl_3000-emmc-squashfs-sysupgrade.bin`，勾选“保留配置”。不要上传 ZIP 分卷，也不要把 `initramfs.itb` 当作系统升级镜像刷入。
 3. 若兼容性检查报错，立即停止，切勿勾选强制升级。
 4. `firstboot.sh` 检测到 sysupgrade 配置恢复归档时会自动跳过全部首启默认值，保留现有的 Wi-Fi（含 WISP 中继设置）、LAN、防火墙、PassWall/OpenClash/Tailscale 及管理员密码；额外手动安装过的第三方软件包不会随固件自动重装。

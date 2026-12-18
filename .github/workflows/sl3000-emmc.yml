@@ -279,7 +279,7 @@ jobs:
             echo '### SL-3000 eMMC'
             echo "GitHub firmware upload: $FIRMWARE_UPLOAD_STATUS"
             echo "GitHub Release publish: $PUBLISH_RELEASE"
-            echo 'OpenWrt 25.12.6 / Linux 6.12.121, pinned feeds and proxy components.'
+            echo 'OpenWrt 25.12.6 / Linux 6.12.122, pinned feeds and proxy components.'
             echo 'Ruby/YAML retained; optional Ruby YJIT disabled; no Rust host toolchain built.'
             echo 'Only sysupgrade/initramfs and verification records are exported. No BL2/FIP/GPT.'
             echo 'The setup Wi-Fi password is extractable from the image. Change it on first login.'

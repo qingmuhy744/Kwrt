@@ -12,7 +12,7 @@
 
 ## 固件内容
 
-- 独立构建固定源码版本的 **OpenWrt 25.12.6 / Linux 6.12.121**（锁文件见 [`sources.lock.json`](devices/sl3000_emmc/sources.lock.json)），不调用上游 Kwrt 通用定制脚本，不关闭内核 ABI 校验。
+- 独立构建固定源码版本的 **OpenWrt 25.12.6 / Linux 6.12.122**（锁文件见 [`sources.lock.json`](devices/sl3000_emmc/sources.lock.json)），不调用上游 Kwrt 通用定制脚本，不关闭内核 ABI 校验。
 - **无线与射频**：正式构建默认采用开源主线 `mac80211/mt76` + 本机只读 SPI-NOR `Factory` NVMEM 校准直读（`factory-nvmem`）+ 同射频 AP+STA 断线客户端自愈补丁；不内置任何单机的私人 EEPROM，仅保留配套公开通用 EEPROM 作为异常兜底；`board.json` 固化国家码 `CN`，全新首启默认 2.4 GHz `SL3000-Setup`、5 GHz `SL3000-Setup-5G`（信道 `149`、`HE80`），正常启动沿用本机 Factory 无线 MAC；保持 `wed_enable=N` 以兼容 WISP 中继、透明代理与流量统计。
 - **内置组件**：Tailscale、PassWall（Xray / sing-box）、OpenClash 与内置 AArch64 Mihomo 核心、vnStat 流量统计、nftables UPnP、网络唤醒，以及 MMC / USB 3 / ext4 / F2FS 常用存储支持（代理与 UPnP 默认关闭）。
 - **安全与默认口令**：不内置订阅、节点、账号、Tailscale 状态或 root 密码；首次安装启用临时 Wi-Fi（密码由 GitHub Secret `DEFAULT_WIFI_PASSWORD` 注入），首次登录后应立即修改管理密码与 Wi-Fi 密码。

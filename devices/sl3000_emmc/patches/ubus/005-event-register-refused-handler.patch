@@ -1,0 +1,48 @@
+From faa929a7e720815e972768ce1bb04c4e572a1332 Mon Sep 17 00:00:00 2001
+From: Felix Fietkau <nbd@nbd.name>
+Date: Mon, 23 Nov 2026 12:00:00 +0100
+Subject: [PATCH] libubus: remove the handler object of a refused event register
+
+Backported for OpenWrt 25.12 ubus (2026.06.28~24864e78) from upstream
+openwrt/ubus commit faa929a7e720815e972768ce1bb04c4e572a1332.
+
+If ubusd refuses the "register" call or the connection is lost during
+ubus_register_event_handler(), remove the handler object that this call
+just added so callers freeing the handler on error do not leave a freed
+node in ctx->objects (heap-use-after-free).
+
+Signed-off-by: Felix Fietkau <nbd@nbd.name>
+---
+ libubus.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+--- a/libubus.c
++++ b/libubus.c
+@@ -250,6 +250,7 @@ int ubus_register_event_handler(struct u
+ {
+ 	struct ubus_object *obj = &ev->obj;
+ 	struct blob_buf b2 = {};
++	bool added = false;
+ 	int ret;
+ 
+ 	if (ubus_context_is_channel(ctx))
+@@ -265,6 +266,8 @@ int ubus_register_event_handler(struct u
+ 		ret = ubus_add_object(ctx, obj);
+ 		if (ret)
+ 			return ret;
++
++		added = true;
+ 	}
+ 
+ 	/* use a second buffer, ubus_invoke() overwrites the primary one */
+@@ -276,6 +279,10 @@ int ubus_register_event_handler(struct u
+ 	ret = ubus_invoke(ctx, UBUS_SYSTEM_OBJECT_EVENT, "register", b2.head,
+ 			  NULL, NULL, 0);
+ 	blob_buf_free(&b2);
++	if (ret && added) {
++		/* the caller may free a handler whose register failed */
++		ubus_remove_object(ctx, obj);
++	}
+ 
+ 	return ret;
+ }

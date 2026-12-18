@@ -45,8 +45,8 @@ class FakeGitHub:
         if "/releases/tags/" in path:
             return {"body": "Fixed GHSA-abcd-efgh-ijkl"}
         if path.endswith("/releases/latest"):
-            pins = {"openwrt/openwrt": "25.12.6", "Openwrt-Passwall/openwrt-passwall": "26.12.1-1",
-                    "vernesong/OpenClash": "v0.48.002", "MetaCubeX/mihomo": "v1.19.34"}
+            pins = {"openwrt/openwrt": "25.12.6", "Openwrt-Passwall/openwrt-passwall": "26.12.13-1",
+                    "vernesong/OpenClash": "v0.48.002", "MetaCubeX/mihomo": "v1.19.35"}
             repo = path.removeprefix("repos/").removesuffix("/releases/latest")
             return {"tag_name": pins.get(repo, "nightly")}
         return {"default_branch": "25.12"}
